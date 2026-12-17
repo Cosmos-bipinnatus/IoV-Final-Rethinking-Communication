@@ -110,6 +110,11 @@
 | D39 | 導入 Virtual Pedagogical Agent 敘事陪伴角色「小節點（Node）」（極簡 Flat SVG 圓點＋微表情＋光環），隨 19 步進切換 7 種表情姿態並於文氏圖／Graph／收尾處呼應主視覺 | 2026-12-17 |
 | D40 | 初版視覺互動採「極簡純步進動畫」（不放滑桿與拖曳控件，全由步進觸發流暢動畫並支援 `R` 重播），19 步進（`S1.1`–`S5.2`）與 `02-script.md` 一一對應 | 2026-12-17 |
 | D41 | 為支援後續多子代理自動化測試與細修，前端內建 `#step=X-Y` URL 同步、`?print=1` 全展開列印模式、穩定 `data-testid`／ARIA 與 `window.__DECK__` 除錯介面 | 2026-12-17 |
+| D42 | 修訂 `S4-2`（P16）講稿與簡報例證（更新 D32）：改以**類神經網路全連接 MLP（`3 → 4 → 4 → 2`）**對照生物與數學的三項觀察連結——**權重（Weight）**、**激勵函數（Activation Function）**與**反傳遞（Backpropagation）** | 2026-12-18 |
+| D43 | 重設計敘事陪伴角色為「**引路訊號節點（Morphing Guide Node）**」（修訂 D39）：全面移除右下角固定掛件與文字氣泡；於提問／思辨／收尾頁（P1、P2、P4、P6、P15–P19）顯示極簡微表情，於物理／數學／圖論頁（P3、P5、P7–P14）切換為純粹訊號光點並親自化身跨海封包、波源、通道訊號、交集核心與圖論粒子穿梭轉場 | 2026-12-18 |
+| D44 | 100% 純淨無 UI 畫布＋精準互動（修訂 D37、D40）：移除頂部標題列與底部進度條，主舞台內容置中放大約 15%–22%，保留鍵盤／簡報筆＋左右 48px 透明點擊區；新增 P2 有線／無線點擊回饋（停 `0.65s` 自動進 P3）、P12 `Vertex / Edge / Topology / Protocol` 四態互動、P17 可控雙拍 Zoom-out 與 P3 對稱 6 站路徑 | 2026-12-18 |
+| D45 | 連續轉場與數學視覺精準化：移除 `AnimatePresence mode="wait"` 改採交疊轉場＋跨步進主角舞台；統一無毛邊圓角金句條；P9 改用嚴格 $\log_{10}(f)$ 等距座標與 3 條 Shannon–Hartley 等容量曲線；P10–P11 改以嚴謹 I-diagram 熵集合 $H(A)$、$H(B)$、$H(B\mid A)$ 與平滑循環交集呈現 | 2026-12-18 |
+| D46 | 工程化與雙軌離線交付：實作字型 Unicode 子集過濾與純 `.woff2` 打包（`dist/` 瘦身至 `< 1.5 MB`）；保留標準 `dist/`（與 `site.ts` 正式 Vercel 網址）並新增 `npm run build:offline` 產出單一自包含 `dist-offline/slides-offline.html`；補齊 `file://` `replaceState` 防護、動態 `window.__DECK__` getter、強化 `?print=1` PDF 匯出列、修正 `.gitignore` 與自動化驗收套件 | 2026-12-18 |
 
 ---
 
@@ -329,7 +334,7 @@ IoV FInal/
 - [x] Session 1：架構細修（已定稿）
 - [x] Session 2：講稿（已定稿）
 - [x] Session 3a：互動式網頁簡報規格定稿（`03-slides.md` 已定稿）
-- [x] Session 3b：互動式網頁簡報初版生成與多子代理測試細修（已完成 `slides-web/` 建置與三位瀏覽器子代理實測複驗；待部署後更新 `src/config/site.ts` 的 `DEPLOY_URL` 並進行 10 分鐘現場彩排）
+- [x] Session 3b：互動式網頁簡報「方案 B：全面修繕＋核心重設計＋專案工程升級」已完成實作與雙輪多子代理實機嚴格複驗（`dist/` 71 檔 `1.25 MB`、單檔 `dist-offline/slides-offline.html` `1.42 MB`、87 項自動化檢查與雙輪多子代理實機／字型／列印複驗全數 0 瑕疵通過；正式網址保留 `https://rethinking-communication.vercel.app`，待重新部署 Vercel 並進行 10 分鐘現場彩排）
 
 ---
 
@@ -359,3 +364,5 @@ IoV FInal/
 | 2026-12-17 | 2 | 套用三視角審閱微調、定名新主題〈重新思考通訊的本質〉（新增 D34–D35），同步定稿 `02-script.md`、`manual_script.md`、`01-structure.md` 並推進 §8 至 Session 3 |
 | 2026-12-17 | 3a | 完成 Session 3 技術與視覺細節定案（新增 D36–D41）：混合式步進流、React+Vite+Framer Motion+KaTeX、Flat Design×Minimalism 純白三色系統、陪伴角色「小節點」、純步進動畫、部署 QR Code 與多子代理測試介面；定稿 `03-slides.md` 並將 §8 推進至 Session 3b |
 | 2026-12-17 | 3b | 依 `03-slides.md` 於 `slides-web/` 生成完整可離線／靜態部署的 19 步進網頁簡報並完成 `vite build`；派遣 3 位瀏覽器子代理（排版視覺、互動動畫、公式數據與離線請求）實測後，修正 `<circle> r` Console 錯誤、`S1-5` 標題對齊、`S2-1` 波前裁切、`S3-2` 文氏圖雙圓距、`S4-3` 中央方塊圖層與 `?print=1` 水平捲軸並複驗歸零通過；更新 `03-slides.md` 與 `AGENTS.md` §8 |
+| 2026-12-18 | 3b（方案 B 升級） | 與使用者拍板方案 B 全部設計決策（D42–D46）：重設計「引路訊號節點」全場貫穿演出、100% 純淨放大畫布、交疊連續轉場、P16 類神經網路全連接 MLP 3 機制重構與講稿同步、P2/P12/P17 互動與雙拍控制、P3 6 站對稱路徑、P9 嚴格對數軸＋等容量曲線、字型 `.woff2` 子集瘦身與 `dist/`＋單檔 HTML 雙軌離線輸出 |
+| 2026-12-18 | 3b（雙輪審查完畢） | 完成獨立程式碼與規格審查（修正 7 項）及雙輪 5+3 獨立子代理實機複驗（87 項自動化驗收通過、21 張 1080p/720p 截圖無視覺瑕疵、Chrome CDP 963 個文字節點 6,803 字形零系統字型回退、`dist/` 壓至 `1.25 MB`、單檔 `slides-offline.html` `1.42 MB` 與 `file://?print=1` 全數通過） |

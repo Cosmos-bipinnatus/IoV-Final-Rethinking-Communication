@@ -7,6 +7,8 @@ export type AgentState =
   | 'connecting'
   | 'celebrating';
 
+export type AgentMode = 'expressive' | 'signal';
+
 export type StepId =
   | 'S1-1'
   | 'S1-2'
@@ -37,7 +39,8 @@ export interface SlideStep {
   sceneLabel: string;
   title: string;
   agentState: AgentState;
-  agentCue?: string;
+  agentMode: AgentMode;
+  agentPos: { x: number; y: number };
 }
 
 export const STEPS: SlideStep[] = [
@@ -50,7 +53,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: '重新思考通訊的本質',
     agentState: 'greeting',
-    agentCue: '午安！',
+    agentMode: 'expressive',
+    agentPos: { x: 960, y: 616 },
   },
   {
     index: 1,
@@ -61,7 +65,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: 'Q1：LINE Message 算無線嗎？',
     agentState: 'curious',
-    agentCue: '無線嗎？',
+    agentMode: 'expressive',
+    agentPos: { x: 760, y: 472 },
   },
   {
     index: 2,
@@ -72,7 +77,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: 'LINE 跨海真實路徑',
     agentState: 'aha',
-    agentCue: '其實多是有線',
+    agentMode: 'signal',
+    agentPos: { x: 1538, y: 495 },
   },
   {
     index: 3,
@@ -83,7 +89,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: 'Q2：光通訊是有線還是無線？',
     agentState: 'curious',
-    agentCue: '哪一種？',
+    agentMode: 'expressive',
+    agentPos: { x: 336, y: 624 },
   },
   {
     index: 4,
@@ -94,7 +101,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: '同一種光的兩種形式',
     agentState: 'aha',
-    agentCue: '同一種光',
+    agentMode: 'signal',
+    agentPos: { x: 960, y: 344 },
   },
   {
     index: 5,
@@ -105,7 +113,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: '傳聲筒 vs 面對面講話',
     agentState: 'thinking',
-    agentCue: '界線在哪？',
+    agentMode: 'expressive',
+    agentPos: { x: 960, y: 378 },
   },
   {
     index: 6,
@@ -116,6 +125,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第一幕 · 共同物理基礎',
     title: 'Maxwell 方程式與邊界條件',
     agentState: 'observing',
+    agentMode: 'signal',
+    agentPos: { x: 176, y: 630 },
   },
   {
     index: 7,
@@ -126,6 +137,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第一幕 · 共同物理基礎',
     title: 'Shannon 通訊系統與通道容量',
     agentState: 'observing',
+    agentMode: 'signal',
+    agentPos: { x: 1680, y: 477 },
   },
   {
     index: 8,
@@ -136,7 +149,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第一幕 · 共同物理基礎',
     title: 'B–SNR 情境取捨與看見連結',
     agentState: 'aha',
-    agentCue: '看見連結',
+    agentMode: 'signal',
+    agentPos: { x: 106, y: 979 },
   },
   {
     index: 9,
@@ -147,7 +161,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '抽離媒介：從通訊模型到集合交集',
     agentState: 'connecting',
-    agentCue: '產生交集',
+    agentMode: 'signal',
+    agentPos: { x: 960, y: 476 },
   },
   {
     index: 10,
@@ -158,7 +173,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '連結的數學定義 I(A;B) > 0',
     agentState: 'aha',
-    agentCue: 'I > 0！',
+    agentMode: 'signal',
+    agentPos: { x: 434, y: 454 },
   },
   {
     index: 11,
@@ -169,7 +185,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '不拘媒介、對稱與 Graph',
     agentState: 'connecting',
-    agentCue: '連成圖！',
+    agentMode: 'signal',
+    agentPos: { x: 1048, y: 290 },
   },
   {
     index: 12,
@@ -180,6 +197,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '社會鏈：從神經元到世界',
     agentState: 'observing',
+    agentMode: 'signal',
+    agentPos: { x: 1732, y: 264 },
   },
   {
     index: 13,
@@ -190,6 +209,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '科技鏈：演進與前沿媒介',
     agentState: 'observing',
+    agentMode: 'signal',
+    agentPos: { x: 1716, y: 422 },
   },
   {
     index: 14,
@@ -200,6 +221,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第三幕 · 跳脫框架',
     title: '當下知識與技術條件的抉擇',
     agentState: 'thinking',
+    agentMode: 'expressive',
+    agentPos: { x: 268, y: 737 },
   },
   {
     index: 15,
@@ -210,7 +233,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第三幕 · 跳脫框架',
     title: '人的觀察與思考建立連結',
     agentState: 'connecting',
-    agentCue: '賦予意義',
+    agentMode: 'expressive',
+    agentPos: { x: 960, y: 214 },
   },
   {
     index: 16,
@@ -221,7 +245,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第三幕 · 跳脫框架',
     title: '跳脫既有工具與規格設限',
     agentState: 'curious',
-    agentCue: '還有 I = 0？',
+    agentMode: 'expressive',
+    agentPos: { x: 1180, y: 578 },
   },
   {
     index: 17,
@@ -232,6 +257,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '收尾',
     title: '重新思考通訊的本質 · 觀點收束',
     agentState: 'observing',
+    agentMode: 'expressive',
+    agentPos: { x: 212, y: 204 },
   },
   {
     index: 18,
@@ -242,7 +269,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '收尾',
     title: '未來工程師的期許與致謝',
     agentState: 'celebrating',
-    agentCue: '謝謝大家',
+    agentMode: 'expressive',
+    agentPos: { x: 435, y: 749 },
   },
 ];
 
@@ -253,6 +281,7 @@ export function resolveStepIndex(input: string | number): number {
   }
 
   const normalized = input.trim().replace(/^#/, '').replace(/^step=/i, '');
+  if (!normalized) return 0;
   const found = STEPS.findIndex(
     (s) =>
       s.hashSlug.toLowerCase() === normalized.toLowerCase() ||

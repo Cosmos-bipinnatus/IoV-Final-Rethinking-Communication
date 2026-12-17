@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build && node scripts/subset-dist-fonts.mjs",
+    "build:offline": "npm run build && node scripts/build-offline-single.mjs",
+    "preview": "vite preview",
+    "test:verify": "node scripts/verify-deck.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",
@@ -24,7 +26,9 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
+    "playwright-core": "^1.66.0",
     "postcss": "^8.4.49",
+    "subset-font": "^2.10.0",
     "tailwindcss": "^3.4.17",
     "typescript": "~5.6.2",
     "vite": "^5.4.11"

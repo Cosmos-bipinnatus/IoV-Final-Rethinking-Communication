@@ -18,7 +18,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Inter"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
+        mono: ['"JetBrains Mono"', '"Inter"', '"Noto Sans TC"', 'monospace'],
       },
     },
   },
