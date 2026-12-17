@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import type { SlideStep } from '../data/steps';
 
@@ -28,6 +28,21 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
   mlpPhase = 'combined',
   s43Expanded = false,
 }) => {
+  const [transientHidden, setTransientHidden] = useState(false);
+
+  useEffect(() => {
+    if (step.id === 'S2-1' || step.id === 'S2-2' || step.id === 'S3-2') {
+      if (isPrintMode) {
+        setTransientHidden(true);
+        return;
+      }
+      setTransientHidden(false);
+      const timer = window.setTimeout(() => setTransientHidden(true), 520);
+      return () => window.clearTimeout(timer);
+    }
+    setTransientHidden(false);
+  }, [step.id, replayKey, isPrintMode]);
+
   const effectiveState =
     step.id === 'S1-2' && p2Choice
       ? 'aha'
@@ -40,7 +55,6 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
   const isAha = effectiveState === 'aha';
   const isThinking = effectiveState === 'thinking';
   const isConnecting = effectiveState === 'connecting';
-  const isCelebrating = effectiveState === 'celebrating';
 
   let targetX = step.agentPos.x;
   let targetY = step.agentPos.y;
@@ -53,29 +67,26 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
   } else if (step.id === 'S1-2' && p2Choice === 'wired') {
     targetX = 1390;
     targetY = 690;
+  } else if (step.id === 'S2-1' || step.id === 'S2-2') {
+    if (transientHidden) {
+      targetOpacity = 0;
+      targetScale = 0.62;
+    }
   } else if (step.id === 'S3-1') {
-    targetY = s31Overlapped ? 404 : 476;
-    targetScale = s31Overlapped ? 0.82 : 0.56;
-    targetOpacity = s31Overlapped ? 1 : 0.75;
+    targetScale = s31Overlapped ? 0.65 : 0.85;
+    targetOpacity = s31Overlapped ? 0 : 1;
   } else if (step.id === 'S3-2') {
-    targetScale = 0.56;
+    targetScale = transientHidden ? 0.62 : 0.85;
+    targetOpacity = transientHidden ? 0 : 1;
   } else if (step.id === 'S3-3') {
-    if (graphMode === 'Vertex') {
-      targetX = 1048;
-      targetY = 290;
-      targetScale = 0.82;
-    } else if (graphMode === 'Edge') {
-      targetX = 1048;
-      targetY = 290;
-      targetScale = 0.76;
-    } else if (graphMode === 'Topology') {
-      targetX = 1048;
-      targetY = 290;
-      targetScale = 0.78;
-    } else if (graphMode === 'Protocol') {
-      targetX = 1048;
-      targetY = 290;
-      targetScale = 0.8;
+    if (graphMode === 'Topology') {
+      targetX = 1315;
+      targetY = 522;
+      targetScale = 0.88;
+    } else {
+      targetX = 1315;
+      targetY = 654;
+      targetScale = graphMode === 'Vertex' ? 0.96 : 0.86;
     }
   } else if (step.id === 'S4-2') {
     if (mlpPhase === 'weight') {
@@ -90,13 +101,15 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
     }
   } else if (step.id === 'S4-3') {
     if (s43Expanded) {
-      targetX = 1360;
-      targetY = 224;
-      targetScale = 0.92;
+      targetX = 960;
+      targetY = 573;
+      targetScale = 0.45;
+      targetOpacity = 0;
     } else {
-      targetX = 1180;
-      targetY = 578;
+      targetX = 960;
+      targetY = 412;
       targetScale = 0.94;
+      targetOpacity = 1;
     }
   }
 
@@ -106,44 +119,16 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
 
   // Absolute 1920x1080 trajectories decoupled from parent spring & scale(0.72)
   const renderAbsoluteEffects = () => {
-    // S2-1: Twin wave source at exact right Radiation antenna tip (1111, 639) in both live & print
-    if (step.id === 'S2-1') {
-      return (
-        <g key={`traj-s21-${replayKey}`} transform="translate(1111, 639)">
-          <motion.circle
-            cx={0}
-            cy={0}
-            r={18}
-            fill="#0D9488"
-            fillOpacity={0.18}
-            animate={isPrintMode ? undefined : { scale: [0.88, 1.28, 0.88], opacity: [0.35, 0.1, 0.35] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.circle
-            cx={0}
-            cy={0}
-            r={12}
-            fill="#0D9488"
-            stroke="#FFFFFF"
-            strokeWidth="3"
-            animate={isPrintMode ? undefined : { scale: [0.92, 1.12, 0.92] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <circle cx={0} cy={0} r={4} fill="#FFFFFF" />
-        </g>
-      );
-    }
-
     if (isPrintMode) return null;
 
-    // S1-3: Travel cleanly along exact track y=495 from Station 1 (238) through Station 6 (1682) and settle at gap (1538, 495)
+    // S1-3: Continuous travel along exact track y=495 from Station 1 (238) to Station 6 (1682)
     if (step.id === 'S1-3') {
       return (
         <motion.g
           key={`traj-s13-${replayKey}`}
           initial={{ x: 238, y: 495, opacity: 1 }}
-          animate={{ x: [238, 1682, 1538], y: 495, opacity: 1 }}
-          transition={{ duration: 1.85, times: [0, 0.78, 1], ease: 'easeInOut' }}
+          animate={{ x: [238, 1682], y: 495, opacity: 1 }}
+          transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 0.4, ease: 'easeInOut' }}
         >
           <circle cx={0} cy={0} r={24} fill="#0D9488" fillOpacity="0.22" />
           <circle cx={0} cy={0} r={14} fill="#0D9488" stroke="#FFFFFF" strokeWidth="3.5" />
@@ -182,46 +167,10 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
       );
     }
 
-    // S2-2: Full-span continuous signal loop along y=477 from Source (240) to Destination (1680)
-    if (step.id === 'S2-2') {
-      return (
-        <motion.g
-          key={`traj-s22-${replayKey}`}
-          initial={{ x: 240, y: 477 }}
-          animate={{ x: [240, 1680], y: 477 }}
-          transition={{ duration: 2.1, repeat: Infinity, repeatDelay: 0.35, ease: 'easeInOut' }}
-        >
-          <circle cx={0} cy={0} r={24} fill="#0D9488" fillOpacity="0.22" />
-          <circle cx={0} cy={0} r={13} fill="#0D9488" stroke="#FFFFFF" strokeWidth="3.5" />
-          <circle cx={0} cy={0} r={4} fill="#FFFFFF" />
-        </motion.g>
-      );
-    }
-
-    // S2-3: Sweep through exact log10 centers Bluetooth (312, 560) -> Wi-Fi (674, 463) -> Fiber (1657, 472) -> Quote lead (106, 979)
-    if (step.id === 'S2-3') {
-      return (
-        <motion.g
-          key={`traj-s23-${replayKey}`}
-          initial={{ x: 312, y: 560, opacity: 0.95 }}
-          animate={{
-            x: [312, 674, 1657, 106],
-            y: [560, 463, 472, 979],
-            opacity: [0.95, 1, 1, 1],
-          }}
-          transition={{ duration: 1.05, ease: 'easeInOut' }}
-        >
-          <circle cx={0} cy={0} r={24} fill="#0D9488" fillOpacity="0.2" />
-          <circle cx={0} cy={0} r={15} fill="#0D9488" stroke="#FFFFFF" strokeWidth="3.5" />
-          <circle cx={0} cy={0} r={5} fill="#FFFFFF" />
-        </motion.g>
-      );
-    }
-
     return null;
   };
 
-  const usesSelfTrajectory = !isPrintMode && (step.id === 'S1-3' || step.id === 'S2-2' || step.id === 'S2-3');
+  const usesSelfTrajectory = !isPrintMode && step.id === 'S1-3';
 
   return (
     <svg
@@ -253,35 +202,6 @@ export const ProtagonistStage: React.FC<ProtagonistStageProps> = ({
             : { type: 'spring', stiffness: 170, damping: 24, mass: 0.85 }
         }
       >
-        {/* Celebrating companion node on S5-2 */}
-        {isCelebrating && (
-          <g>
-            <motion.path
-              d="M 28 -8 Q 62 -44 96 -8"
-              stroke="#0D9488"
-              strokeWidth="4"
-              strokeLinecap="round"
-              fill="none"
-              pathLength={1}
-              strokeDasharray="1"
-              initial={isPrintMode ? false : { strokeDashoffset: 1 }}
-              animate={{ strokeDashoffset: 0 }}
-              transition={{ duration: 0.75 }}
-            />
-            <circle cx={112} cy={0} r={30} fill="#0D9488" fillOpacity="0.14" />
-            <circle cx={112} cy={0} r={22} fill="#0D9488" stroke="#FFFFFF" strokeWidth="2.5" />
-            <circle cx={106} cy={-3} r="2.2" fill="#FFFFFF" />
-            <circle cx={118} cy={-3} r="2.2" fill="#FFFFFF" />
-            <path
-              d="M 106 5 Q 112 10 118 5"
-              stroke="#FFFFFF"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              fill="none"
-            />
-          </g>
-        )}
-
         <g>
           <motion.circle
             cx={0}

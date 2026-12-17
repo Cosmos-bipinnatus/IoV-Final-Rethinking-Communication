@@ -49,6 +49,22 @@ function buildIsoCapacityPath(capacityBps: number): string {
   return points.join(' ');
 }
 
+function buildCosineWavePath(
+  xStart: number,
+  xEnd: number,
+  centerY: number,
+  amplitude: number,
+  periods: number,
+): string {
+  const span = xEnd - xStart;
+  const pts: string[] = [];
+  for (let x = xStart; x <= xEnd; x += 4) {
+    const y = centerY - amplitude * Math.cos((2 * Math.PI * periods * (x - xStart)) / span);
+    pts.push(`${pts.length === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  return pts.join(' ');
+}
+
 export const Scene2Physics: React.FC<SceneProps> = ({
   stepId,
   replayKey,
@@ -64,9 +80,8 @@ export const Scene2Physics: React.FC<SceneProps> = ({
         };
 
   if (stepId === 'S2-1') {
-    // 1 wavelength = 160px; path spans x = -160 to 800 so continuous -160px translation is seamless
-    const guidedWavePath =
-      'M -160 130 Q -120 82, -80 130 T 0 130 T 80 130 T 160 130 T 240 130 T 320 130 T 400 130 T 480 130 T 560 130 T 640 130 T 720 130 T 800 130';
+    const guidedCosinePos = buildCosineWavePath(44, 676, 130, 48, 4);
+    const guidedCosineNeg = buildCosineWavePath(44, 676, 130, -48, 4);
 
     const radiationArcs = [1, 2, 3, 4, 5, 6];
 
@@ -156,13 +171,30 @@ export const Scene2Physics: React.FC<SceneProps> = ({
 
               <g clipPath="url(#s21-guided-clip)">
                 <motion.path
-                  d={guidedWavePath}
+                  key={`s21-cos-ref-${replayKey}`}
+                  d={guidedCosineNeg}
+                  stroke="#2563EB"
+                  strokeOpacity="0.22"
+                  strokeWidth="3"
+                  strokeDasharray="6 6"
+                  strokeLinecap="round"
+                  fill="none"
+                  animate={
+                    isPrintMode ? undefined : { d: [guidedCosineNeg, guidedCosinePos, guidedCosineNeg] }
+                  }
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+                />
+                <motion.path
+                  key={`s21-cos-main-${replayKey}`}
+                  d={guidedCosinePos}
                   stroke="#2563EB"
                   strokeWidth="5.5"
                   strokeLinecap="round"
                   fill="none"
-                  animate={isPrintMode ? undefined : { x: [0, 160] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: 'linear' }}
+                  animate={
+                    isPrintMode ? undefined : { d: [guidedCosinePos, guidedCosineNeg, guidedCosinePos] }
+                  }
+                  transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                 />
               </g>
             </svg>

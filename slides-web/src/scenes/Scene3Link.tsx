@@ -277,22 +277,6 @@ export const Scene3Link: React.FC<SceneProps> = ({
                 strokeWidth="4"
               />
 
-              {/* Exact Intersection Lens H(A) ∩ H(B) via clipPath */}
-              <circle
-                cx="355"
-                cy="160"
-                r="120"
-                clipPath="url(#s32-clip-a)"
-                fill="#0D9488"
-                fillOpacity="0.32"
-              />
-              <path
-                d="M 280 67.1 A 120 120 0 0 1 280 252.9 A 120 120 0 0 1 280 67.1 Z"
-                fill="none"
-                stroke="#0D9488"
-                strokeWidth="3.5"
-              />
-
               {/* Clear Information Theory Labels */}
               <text
                 x="205"
@@ -351,18 +335,41 @@ export const Scene3Link: React.FC<SceneProps> = ({
                 H(B)
               </text>
 
-              <rect x="235" y="138" width="90" height="44" rx="10" fill="#FFFFFF" fillOpacity="0.94" stroke="#0D9488" strokeWidth="2" />
-              <text
-                x="280"
-                y="168"
-                textAnchor="middle"
-                fill="#0F172A"
-                fontSize="20"
-                fontWeight="700"
-                fontFamily="JetBrains Mono, monospace"
+              {/* Exact Intersection Lens H(A) ∩ H(B) synced with ProtagonistStage fade-out */}
+              <motion.g
+                key={`s32-inter-${replayKey}`}
+                style={{ transformOrigin: '280px 160px' }}
+                initial={isPrintMode ? false : { opacity: 0, scale: 0.72 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.45, delay: isPrintMode ? 0 : 0.48, ease: 'easeOut' }}
               >
-                I(A;B)
-              </text>
+                <circle
+                  cx="355"
+                  cy="160"
+                  r="120"
+                  clipPath="url(#s32-clip-a)"
+                  fill="#0D9488"
+                  fillOpacity="0.32"
+                />
+                <path
+                  d="M 280 67.1 A 120 120 0 0 1 280 252.9 A 120 120 0 0 1 280 67.1 Z"
+                  fill="none"
+                  stroke="#0D9488"
+                  strokeWidth="3.5"
+                />
+                <rect x="235" y="138" width="90" height="44" rx="10" fill="#FFFFFF" fillOpacity="0.94" stroke="#0D9488" strokeWidth="2" />
+                <text
+                  x="280"
+                  y="168"
+                  textAnchor="middle"
+                  fill="#0F172A"
+                  fontSize="20"
+                  fontWeight="700"
+                  fontFamily="JetBrains Mono, monospace"
+                >
+                  I(A;B)
+                </text>
+              </motion.g>
             </svg>
             <p className="mt-2 text-[22px] font-semibold text-slate-700">
               I-diagram：非空交集即連結

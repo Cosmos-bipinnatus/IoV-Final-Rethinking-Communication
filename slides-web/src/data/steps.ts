@@ -78,7 +78,7 @@ export const STEPS: SlideStep[] = [
     title: 'LINE 跨海真實路徑',
     agentState: 'aha',
     agentMode: 'signal',
-    agentPos: { x: 1538, y: 495 },
+    agentPos: { x: 1682, y: 495 },
   },
   {
     index: 3,
@@ -101,7 +101,7 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '開場 · 破題',
     title: '同一種光的兩種形式',
     agentState: 'aha',
-    agentMode: 'signal',
+    agentMode: 'expressive',
     agentPos: { x: 960, y: 344 },
   },
   {
@@ -138,7 +138,7 @@ export const STEPS: SlideStep[] = [
     title: 'Shannon 通訊系統與通道容量',
     agentState: 'observing',
     agentMode: 'signal',
-    agentPos: { x: 1680, y: 477 },
+    agentPos: { x: 106, y: 477 },
   },
   {
     index: 8,
@@ -149,7 +149,7 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第一幕 · 共同物理基礎',
     title: 'B–SNR 情境取捨與看見連結',
     agentState: 'aha',
-    agentMode: 'signal',
+    agentMode: 'expressive',
     agentPos: { x: 106, y: 979 },
   },
   {
@@ -162,7 +162,7 @@ export const STEPS: SlideStep[] = [
     title: '抽離媒介：從通訊模型到集合交集',
     agentState: 'connecting',
     agentMode: 'signal',
-    agentPos: { x: 960, y: 476 },
+    agentPos: { x: 960, y: 524 },
   },
   {
     index: 10,
@@ -174,7 +174,7 @@ export const STEPS: SlideStep[] = [
     title: '連結的數學定義 I(A;B) > 0',
     agentState: 'aha',
     agentMode: 'signal',
-    agentPos: { x: 434, y: 454 },
+    agentPos: { x: 435, y: 529 },
   },
   {
     index: 11,
@@ -185,8 +185,8 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '不拘媒介、對稱與 Graph',
     agentState: 'connecting',
-    agentMode: 'signal',
-    agentPos: { x: 1048, y: 290 },
+    agentMode: 'expressive',
+    agentPos: { x: 1315, y: 654 },
   },
   {
     index: 12,
@@ -197,7 +197,7 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '社會鏈：從神經元到世界',
     agentState: 'observing',
-    agentMode: 'signal',
+    agentMode: 'expressive',
     agentPos: { x: 1732, y: 264 },
   },
   {
@@ -209,7 +209,7 @@ export const STEPS: SlideStep[] = [
     sceneLabel: '第二幕 · 重新理解連結',
     title: '科技鏈：演進與前沿媒介',
     agentState: 'observing',
-    agentMode: 'signal',
+    agentMode: 'expressive',
     agentPos: { x: 1716, y: 422 },
   },
   {
@@ -220,7 +220,7 @@ export const STEPS: SlideStep[] = [
     scene: 4,
     sceneLabel: '第三幕 · 跳脫框架',
     title: '當下知識與技術條件的抉擇',
-    agentState: 'thinking',
+    agentState: 'greeting',
     agentMode: 'expressive',
     agentPos: { x: 268, y: 737 },
   },
@@ -246,7 +246,7 @@ export const STEPS: SlideStep[] = [
     title: '跳脫既有工具與規格設限',
     agentState: 'curious',
     agentMode: 'expressive',
-    agentPos: { x: 1180, y: 578 },
+    agentPos: { x: 960, y: 412 },
   },
   {
     index: 17,
