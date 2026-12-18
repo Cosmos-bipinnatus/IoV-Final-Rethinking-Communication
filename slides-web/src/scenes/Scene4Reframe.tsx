@@ -106,20 +106,10 @@ export const Scene4Reframe: React.FC<SceneProps> = ({
           </svg>
 
           {/* Lower Steady Teal Essence Axis */}
-          <div className="relative flex w-full max-w-[1520px] items-center justify-between rounded-3xl border-2 border-link bg-linkSoft px-12 py-8 shadow-sm">
-            <div className="w-12 shrink-0" aria-hidden="true" />
-            <motion.div
-              key={`s41-line-${replayKey}`}
-              initial={isPrintMode ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              style={{ transformOrigin: 'left' }}
-              className="h-2.5 flex-1 rounded-full bg-link"
-            />
-            <span className="mx-10 whitespace-nowrap text-[34px] font-bold text-link">
+          <div className="relative flex w-full max-w-[1520px] items-center justify-center rounded-3xl border-2 border-link bg-linkSoft px-12 py-8 shadow-sm">
+            <span className="whitespace-nowrap text-[34px] font-bold text-link">
               始終不變的核心本質：建立「連結」
             </span>
-            <span className="h-5 w-5 shrink-0 rounded-full bg-link" />
           </div>
         </div>
 

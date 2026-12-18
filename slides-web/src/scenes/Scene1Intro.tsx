@@ -425,6 +425,26 @@ export const Scene1Intro: React.FC<SceneProps> = ({
               animate={{ strokeDashoffset: 0 }}
               transition={{ duration: 0.9, ease: 'easeOut' }}
             />
+            {!isPrintMode && (
+              <motion.line
+                key={`s14-flow-${replayKey}`}
+                x1="84"
+                y1="80"
+                x2="1120"
+                y2="80"
+                stroke="#FFFFFF"
+                strokeOpacity="0.65"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeDasharray="24 36"
+                initial={{ opacity: 0, strokeDashoffset: 0 }}
+                animate={{ opacity: 1, strokeDashoffset: -60 }}
+                transition={{
+                  opacity: { duration: 0.35, delay: 0.75 },
+                  strokeDashoffset: { duration: 0.9, repeat: Infinity, ease: 'linear' },
+                }}
+              />
+            )}
             <circle cx="84" cy="80" r="16" fill="#0D9488" />
             <motion.circle
               key={`s14-pulse-${replayKey}`}
@@ -434,10 +454,26 @@ export const Scene1Intro: React.FC<SceneProps> = ({
               fill="#FFFFFF"
               stroke="#0D9488"
               strokeWidth="5"
-              initial={isPrintMode ? { x: 1120 } : { x: 110 }}
-              animate={{ x: 1120 }}
-              transition={{ duration: 1.2, delay: 0.2, ease: 'easeInOut' }}
+              initial={isPrintMode ? { x: 1120, opacity: 1 } : { x: 110, opacity: 0 }}
+              animate={
+                isPrintMode ? { x: 1120, opacity: 1 } : { x: [110, 1120], opacity: [0, 1, 1, 0] }
+              }
+              transition={{ duration: 1.8, delay: 0.2, repeat: Infinity, ease: 'easeInOut' }}
             />
+            {!isPrintMode && (
+              <motion.circle
+                key={`s14-pulse-2-${replayKey}`}
+                cx={0}
+                cy={80}
+                r="7"
+                fill="#FFFFFF"
+                stroke="#0D9488"
+                strokeWidth="3.5"
+                initial={{ x: 110, opacity: 0 }}
+                animate={{ x: [110, 1120], opacity: [0, 1, 1, 0] }}
+                transition={{ duration: 1.8, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            )}
           </svg>
         </div>
 
