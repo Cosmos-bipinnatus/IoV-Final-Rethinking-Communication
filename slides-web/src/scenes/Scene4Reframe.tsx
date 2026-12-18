@@ -371,6 +371,7 @@ export const Scene4Reframe: React.FC<SceneProps> = ({
                   key={c.key}
                   type="button"
                   data-testid={`mlp-card-${c.key}`}
+                  aria-pressed={isSelected}
                   onClick={(e) => {
                     e.stopPropagation();
                     setUserLockedMlp(true);

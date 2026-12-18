@@ -141,9 +141,11 @@ async function main() {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.evaluate(() => document.fonts.ready);
 
-    // Check pure canvas: no top header or bottom progress bar
-    const hasProgress = await page.locator('[data-testid="progress-bar"]').count();
-    assert(hasProgress === 0, 'Pure stage: progress bar removed', report);
+    // Check pure canvas by default: dock hidden & script drawer closed
+    const dockOpenAttr = await page.locator('[data-testid="bottom-dock"]').getAttribute('data-open');
+    const drawerCountInit = await page.locator('[data-testid="script-drawer"]').count();
+    assert(dockOpenAttr === 'false', `Pure stage: bottom-dock hidden by default (data-open=${dockOpenAttr})`, report);
+    assert(drawerCountInit === 0, 'Pure stage: script-drawer closed by default', report);
 
     const stepIds = [
       'S1-1', 'S1-2', 'S1-3', 'S1-4', 'S1-5', 'S1-6',
@@ -236,6 +238,10 @@ async function main() {
       await page.waitForTimeout(220);
     }
     await page.screenshot({ path: path.join(artifactsDir, '1080p', '16b-S4-2-backprop.png') });
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(300);
+    const afterMlpSpace = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterMlpSpace === 'S4-3', `Space after pointer-clicking S4-2 MLP card advances to S4-3 (got ${afterMlpSpace})`, report);
 
     // P17 (S4-3) 2-Beat Zoom-out keyboard control
     await page.evaluate(() => window.__DECK__?.goTo('S4-3'));
@@ -284,6 +290,150 @@ async function main() {
     const afterEmptyHash = await page.evaluate(() => window.__DECK__?.currentStepId);
     assert(afterEmptyHash === 'S1-1', `Empty hash resets cleanly to S1-1 (got ${afterEmptyHash})`, report);
 
+    // 2b. Bottom Dock tests (hover reveal, progress bar jump, step picker, timer, focus-vs-Space)
+    await page.mouse.move(960, 1070);
+    await page.waitForTimeout(250);
+    const dockOpenedOnHover = await page.locator('[data-testid="bottom-dock"]').getAttribute('data-open');
+    assert(dockOpenedOnHover === 'true', 'Bottom dock reveals when mouse hovers bottom edge', report);
+
+    await page.locator('[data-testid="dock-pin"]').click();
+    await page.locator('[data-testid="dock-progress-seg-S2-3"]').click();
+    await page.waitForTimeout(300);
+    const afterSegJump = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterSegJump === 'S2-3', `Dock progress segment jumps to S2-3 (got ${afterSegJump})`, report);
+
+    // Focus-trap regression: click dock button then press Space -> should advance slide, NOT re-click button
+    await page.locator('[data-testid="dock-step-picker-btn"]').click();
+    await page.waitForTimeout(150);
+    const pickerVisible = await page.locator('[data-testid="dock-step-picker"]').count();
+    assert(pickerVisible === 1, 'Dock step picker popover opens', report);
+    await page.locator('[data-testid="dock-picker-item-S1-1"]').click();
+    await page.waitForTimeout(250);
+    await page.locator('[data-testid="dock-timer-toggle"]').click();
+    await page.waitForTimeout(1200);
+    const timerText = await page.locator('[data-testid="dock-timer-display"]').textContent();
+    assert(timerText !== '00:00', `Rehearsal timer increments cleanly (${timerText})`, report);
+
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(250);
+    const afterSpaceFromButton = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterSpaceFromButton === 'S1-2', `Space after dock click advances to S1-2 without re-triggering button (got ${afterSpaceFromButton})`, report);
+
+    // 2c. Script Drawer tests (desktop right dock, zero overlap, S1-2 sync, all-mode scroll & wheel isolation)
+    await page.keyboard.press('n');
+    await page.waitForTimeout(350);
+    const drawerBox = await page.locator('[data-testid="script-drawer"]').boundingBox();
+    const stageBox = await page.locator('[data-testid="slide-stage"]').boundingBox();
+    assert(drawerBox !== null && stageBox !== null, 'Desktop script drawer and slide stage both render', report);
+    assert(
+      drawerBox !== null && stageBox !== null && stageBox.x + stageBox.width <= drawerBox.x + 1,
+      `Stage and right script drawer do not overlap (stageRight=${stageBox ? (stageBox.x + stageBox.width).toFixed(1) : '?'} <= drawerLeft=${drawerBox ? drawerBox.x.toFixed(1) : '?'})`,
+      report,
+    );
+    const s12ScriptText = await page.locator('[data-testid="script-drawer-body"]').textContent();
+    assert(
+      Boolean(s12ScriptText) && !s12ScriptText.includes('覺得算無線的可以幫我舉個手'),
+      'S1-2 script excludes struck-through hand-raise line',
+      report,
+    );
+    await page.screenshot({ path: path.join(artifactsDir, '1080p', '20-desktop-dock-and-script.png') });
+
+    await page.locator('[data-testid="script-mode-all"]').click();
+    await page.waitForTimeout(250);
+    const allCardsCount = await page.locator('[data-testid^="script-card-"]').count();
+    assert(allCardsCount === 19, `Script drawer "全篇講稿" renders all 19 cards (got ${allCardsCount})`, report);
+
+    // CDP font verification with all 19 script cards mounted
+    const cdp = await ctx1080.newCDPSession(page);
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const docNode = await cdp.send('DOM.getDocument', { depth: -1 });
+    const rootIds = await cdp.send('DOM.querySelectorAll', {
+      nodeId: docNode.root.nodeId,
+      selector: '[data-testid="slide-stage"] *, [data-testid="script-drawer"] *',
+    });
+    const fallbackFonts = new Set();
+    for (const nid of rootIds.nodeIds.slice(0, 400)) {
+      try {
+        const res = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: nid });
+        for (const f of res.fonts || []) {
+          if (!/Inter|Noto Sans TC|JetBrains Mono|KaTeX/i.test(f.familyName)) {
+            fallbackFonts.add(f.familyName);
+          }
+        }
+      } catch {
+        // ignore detached/non-text nodes
+      }
+    }
+    assert(
+      fallbackFonts.size === 0,
+      `0 system font fallbacks across stage + script drawer (found: ${Array.from(fallbackFonts).join(', ') || 'none'})`,
+      report,
+    );
+
+    // Wheel inside script drawer must NOT advance slide
+    const drawerBodyBox = await page.locator('[data-testid="script-drawer-body"]').boundingBox();
+    if (drawerBodyBox) {
+      await page.mouse.move(drawerBodyBox.x + drawerBodyBox.width / 2, drawerBodyBox.y + 80);
+      await page.mouse.wheel(0, 220);
+      await page.waitForTimeout(250);
+    }
+    const stepAfterDrawerWheel = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(stepAfterDrawerWheel === 'S1-2', `Wheel inside script drawer does not advance slide (got ${stepAfterDrawerWheel})`, report);
+
+    // Close drawer, test Escape closes picker while pinned, then unpin
+    await page.keyboard.press('n');
+    await page.locator('[data-testid="dock-step-picker-btn"]').click();
+    await page.waitForTimeout(150);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(150);
+    const pickerAfterEsc = await page.locator('[data-testid="dock-step-picker"]').count();
+    assert(pickerAfterEsc === 0, 'Escape closes dock-step-picker even when dock is pinned', report);
+    await page.locator('[data-testid="dock-pin"]').click();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(250);
+
+    // 2d. Mouse wheel navigation on stage + inertia burst guard + S4-3 2-beat wheel
+    await page.evaluate(() => window.__DECK__?.goTo('S1-1'));
+    await page.waitForTimeout(350);
+    await page.mouse.move(960, 540);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(200);
+    const afterWheelDown = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterWheelDown === 'S1-2', `Stage wheel down advances S1-1 -> S1-2 (got ${afterWheelDown})`, report);
+
+    // Inertia burst: 8 rapid 60Hz wheel ticks within ~120ms should advance only 1 step
+    await page.waitForTimeout(450);
+    await page.evaluate(async () => {
+      for (let k = 0; k < 8; k++) {
+        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 50, bubbles: true, cancelable: true }));
+        await new Promise((r) => setTimeout(r, 16));
+      }
+    });
+    await page.waitForTimeout(200);
+    const afterBurst = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterBurst === 'S1-3', `Rapid trackpad inertia burst advances only 1 step to S1-3 (got ${afterBurst})`, report);
+
+    // Wheel up reverses cleanly
+    await page.waitForTimeout(450);
+    await page.mouse.wheel(0, -120);
+    await page.waitForTimeout(200);
+    const afterWheelUp = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterWheelUp === 'S1-2', `Stage wheel up returns S1-3 -> S1-2 (got ${afterWheelUp})`, report);
+
+    // Wheel on S4-3 advances Beat 1 -> Beat 2 -> S5-1
+    await page.evaluate(() => window.__DECK__?.goTo('S4-3'));
+    await page.waitForTimeout(450);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(250);
+    const s43WheelBeat2 = await page.evaluate(() => ({ id: window.__DECK__?.currentStepId, sub: window.__DECK__?.subStep }));
+    assert(s43WheelBeat2.id === 'S4-3' && s43WheelBeat2.sub === 1, `Wheel down on S4-3 triggers Beat 2 (id=${s43WheelBeat2.id}, sub=${s43WheelBeat2.sub})`, report);
+    await page.waitForTimeout(450);
+    await page.mouse.wheel(0, 120);
+    await page.waitForTimeout(250);
+    const s43WheelNext = await page.evaluate(() => window.__DECK__?.currentStepId);
+    assert(s43WheelNext === 'S5-1', `Second wheel down on S4-3 advances to S5-1 (got ${s43WheelNext})`, report);
+
     // 3. 1280x720 scaling check on key slides
     const ctx720 = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page720 = await ctx720.newPage();
@@ -298,6 +448,120 @@ async function main() {
     await page720.waitForTimeout(550);
     await page720.screenshot({ path: path.join(artifactsDir, '720p', '19-S5-2.png') });
 
+    // 1280x720 dual-open dock + script drawer must not overlap
+    await page720.keyboard.press('b');
+    await page720.keyboard.press('n');
+    await page720.waitForTimeout(350);
+    const toolbar720 = await page720.locator('[data-testid="bottom-dock"] [role="toolbar"]').boundingBox();
+    const drawer720 = await page720.locator('[data-testid="script-drawer"]').boundingBox();
+    assert(
+      toolbar720 !== null && drawer720 !== null && toolbar720.x + toolbar720.width <= drawer720.x + 1,
+      `1280x720 dock toolbar does not overlap right script drawer (toolbarRight=${toolbar720 ? (toolbar720.x + toolbar720.width).toFixed(1) : '?'} <= drawerLeft=${drawer720 ? drawer720.x.toFixed(1) : '?'})`,
+      report,
+    );
+    await page720.screenshot({ path: path.join(artifactsDir, '720p', '1280-dock-and-script.png') });
+
+    // 3b. Mobile Portrait (390x844, touch) & Mobile Landscape (844x390, touch)
+    const ctxMobilePortrait = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const mPage = await ctxMobilePortrait.newPage();
+    mPage.on('console', (m) => { if (m.type() === 'error') report.consoleErrors.push(`[mobile] ${m.text()}`); });
+    mPage.on('pageerror', (e) => report.pageErrors.push(`[mobile] ${String(e)}`));
+    await mPage.goto(baseUrl, { waitUntil: 'networkidle' });
+    await mPage.evaluate(() => document.fonts.ready);
+    await mPage.waitForTimeout(450);
+
+    const mOverflow = await mPage.evaluate(() => ({
+      sw: document.documentElement.scrollWidth,
+      iw: window.innerWidth,
+      sh: document.documentElement.scrollHeight,
+      ih: window.innerHeight,
+    }));
+    assert(mOverflow.sw <= mOverflow.iw && mOverflow.sh <= mOverflow.ih, `Mobile portrait 390x844 no overflow (${mOverflow.sw}x${mOverflow.sh})`, report);
+
+    // Helper for synthetic touch swipe via pointer/touch dispatch
+    const swipe = async (targetPage, x1, y1, x2, y2) => {
+      await targetPage.evaluate(async ({ sx, sy, ex, ey }) => {
+        const el = document.querySelector('[data-testid="stage-viewport"]');
+        if (!el) return;
+        const makeTouch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y });
+        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, cancelable: true, touches: [makeTouch(sx, sy)], changedTouches: [makeTouch(sx, sy)] }));
+        await new Promise((r) => setTimeout(r, 40));
+        el.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true, touches: [makeTouch(ex, ey)], changedTouches: [makeTouch(ex, ey)] }));
+        await new Promise((r) => setTimeout(r, 40));
+        el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, cancelable: true, touches: [], changedTouches: [makeTouch(ex, ey)] }));
+      }, { sx: x1, sy: y1, ex: x2, ey: y2 });
+    };
+
+    // Swipe from right toward center -> next (S1-1 -> S1-2)
+    await swipe(mPage, 360, 420, 170, 425);
+    await mPage.waitForTimeout(300);
+    const afterRightSwipe = await mPage.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterRightSwipe === 'S1-2', `Mobile right-to-center swipe advances S1-1 -> S1-2 (got ${afterRightSwipe})`, report);
+
+    // Swipe from left toward center -> prev (S1-2 -> S1-1)
+    await swipe(mPage, 20, 420, 210, 422);
+    await mPage.waitForTimeout(350);
+    const afterLeftSwipe = await mPage.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterLeftSwipe === 'S1-1', `Mobile left-to-center swipe returns S1-2 -> S1-1 (got ${afterLeftSwipe})`, report);
+
+    // Edge tap on mobile still works
+    await mPage.locator('[data-testid="edge-next"]').tap();
+    await mPage.waitForTimeout(350);
+    const afterEdgeTap = await mPage.evaluate(() => window.__DECK__?.currentStepId);
+    assert(afterEdgeTap === 'S1-2', `Mobile edge-next tap advances S1-1 -> S1-2 (got ${afterEdgeTap})`, report);
+
+    // Mobile trigger pill -> open dock -> open script drawer (top-bottom split)
+    await mPage.locator('[data-testid="dock-trigger-pill"]').tap();
+    await mPage.waitForTimeout(250);
+    await mPage.locator('[data-testid="dock-script-toggle"]').tap();
+    await mPage.waitForTimeout(350);
+    const mLayout = await mPage.locator('[data-testid="script-drawer"]').getAttribute('data-layout');
+    const mStageBox = await mPage.locator('[data-testid="slide-stage"]').boundingBox();
+    const mDrawerBox = await mPage.locator('[data-testid="script-drawer"]').boundingBox();
+    assert(mLayout === 'bottom', `Mobile portrait script drawer uses bottom split (got ${mLayout})`, report);
+    assert(
+      mStageBox !== null && mDrawerBox !== null && mStageBox.width >= 360 && mStageBox.y + mStageBox.height <= mDrawerBox.y + 1,
+      `Mobile top-bottom split has full-width slide (${mStageBox?.width?.toFixed(0)}px) and zero overlap`,
+      report,
+    );
+    await mPage.screenshot({ path: path.join(artifactsDir, '720p', 'mobile-portrait-split.png') });
+    await mPage.locator('[data-testid="dock-pin"]').tap();
+    await mPage.waitForTimeout(150);
+    const mobileScrollClear = await mPage.evaluate(() => {
+      const body = document.querySelector('[data-testid="script-drawer-body"]');
+      const toolbar = document.querySelector('[data-testid="bottom-dock"] [role="toolbar"]');
+      if (!body || !toolbar) return { ok: false, reason: 'missing' };
+      body.scrollTop = body.scrollHeight;
+      const lastCard = body.lastElementChild?.lastElementChild;
+      if (!lastCard) return { ok: false, reason: 'no card' };
+      const cardBottom = lastCard.getBoundingClientRect().bottom;
+      const toolbarTop = toolbar.getBoundingClientRect().top;
+      return { ok: cardBottom <= toolbarTop + 2, cardBottom, toolbarTop };
+    });
+    assert(
+      mobileScrollClear.ok,
+      `Mobile portrait script drawer scrolls clear above open dock (cardBottom=${mobileScrollClear.cardBottom?.toFixed(1)}, toolbarTop=${mobileScrollClear.toolbarTop?.toFixed(1)})`,
+      report,
+    );
+
+    const ctxMobileLand = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const mlPage = await ctxMobileLand.newPage();
+    await mlPage.goto(baseUrl, { waitUntil: 'networkidle' });
+    await mlPage.evaluate(() => document.fonts.ready);
+    await mlPage.keyboard.press('n');
+    await mlPage.waitForTimeout(350);
+    const mlLayout = await mlPage.locator('[data-testid="script-drawer"]').getAttribute('data-layout');
+    assert(mlLayout === 'right', `Mobile landscape 844x390 docks script drawer on right (got ${mlLayout})`, report);
+    await mlPage.screenshot({ path: path.join(artifactsDir, '720p', 'mobile-landscape-split.png') });
+
     // 4. Print mode (?print=1) check
     const printPage = await ctx1080.newPage();
     await printPage.goto(`${baseUrl}?print=1`, { waitUntil: 'networkidle' });
@@ -305,9 +569,12 @@ async function main() {
     await printPage.waitForTimeout(500);
     const printSlideCount = await printPage.locator('.print-slide-page').count();
     const printToolbarCount = await printPage.locator('[data-testid="print-toolbar"]').count();
+    const printDockCount = await printPage.locator('[data-testid="bottom-dock"]').count();
+    const printDrawerCount = await printPage.locator('[data-testid="script-drawer"]').count();
     const printOverflow = await printPage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(printSlideCount === 19, `?print=1 renders all 19 slides (got ${printSlideCount})`, report);
     assert(printToolbarCount === 1, '?print=1 renders print:hidden toolbar', report);
+    assert(printDockCount === 0 && printDrawerCount === 0, '?print=1 excludes bottom-dock and script-drawer', report);
     assert(!printOverflow, '?print=1 has zero horizontal overflow', report);
 
     // 5. Offline single-HTML (file://) check

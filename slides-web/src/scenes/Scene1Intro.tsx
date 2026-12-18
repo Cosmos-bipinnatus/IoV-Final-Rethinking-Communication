@@ -173,6 +173,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           <button
             type="button"
             data-testid="p2-btn-wireless"
+            aria-pressed={p2Choice === 'wireless'}
             onClick={(e) => handleP2Click(e, 'wireless')}
             className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 px-11 py-5 transition-all duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-wireless/30 ${
               p2Choice === 'wireless'
@@ -193,6 +194,7 @@ export const Scene1Intro: React.FC<SceneProps> = ({
           <button
             type="button"
             data-testid="p2-btn-wired"
+            aria-pressed={p2Choice === 'wired'}
             onClick={(e) => handleP2Click(e, 'wired')}
             className={`flex cursor-pointer items-center gap-4 rounded-2xl border-2 px-11 py-5 transition-all duration-200 hover:scale-[1.03] focus:outline-none focus-visible:ring-4 focus-visible:ring-wired/30 ${
               p2Choice === 'wired'

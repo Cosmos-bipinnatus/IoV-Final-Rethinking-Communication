@@ -11,7 +11,19 @@
     background-color: #ffffff;
     color: #0f172a;
     font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    overscroll-behavior: none;
   }
+}
+
+.presentation-shell {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+
+.safe-pb {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
 .print-slide-page {
@@ -35,6 +47,7 @@
   #root {
     width: 1920px !important;
     background: #ffffff !important;
+    overscroll-behavior: auto;
     print-color-adjust: exact !important;
     -webkit-print-color-adjust: exact !important;
   }

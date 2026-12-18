@@ -1,6 +1,6 @@
 # 03 互動式網頁簡報規格書
 
-> 狀態：**方案 B 全面重設計與升級規格定稿**（2026-12-18｜依據 `D36–D46` 同步更新 `01-structure.md`、`02-script.md`、`manual_script.md` 與 `AGENTS.md`）
+> 狀態：**操控、講稿抽屜與跨裝置響應式細修定稿**（2026-12-18｜依據 `D36–D48` 同步更新 `02-script.md`、`manual_script.md`、`slides-web/` 與 `AGENTS.md`）
 > 正式部署網址：`https://rethinking-communication.vercel.app`（固定於 `slides-web/src/config/site.ts`，`IS_PLACEHOLDER_DEPLOY_URL = false`）
 
 本簡報**不是傳統投影片**，而是**以串流式網頁為底的互動式簡報**：採 100% 純淨無介面雜訊的 `1920×1080` 置中放大舞台，透過鍵盤／簡報筆步進控制與可控雙拍節奏，搭配交疊式轉場與全場貫穿主角「引路訊號節點（Morphing Guide Node）」，串聯起完整 19 步進敘事流。
@@ -9,18 +9,19 @@
 
 ## 1. 形式與技術決策
 
-> 本節決策已由使用者確認並同步回寫 `AGENTS.md` §3（`D36–D46`）。
+> 本節決策已由使用者確認並同步回寫 `AGENTS.md` §3（`D36–D48`）。
 
 | 項目 | 決定 | 理由與細節 |
 |---|---|---|
 | 呈現形式 | **混合式**：步進控制為主，場景間以交疊連續轉場與跨步進主角串成一條流 | 移除 `<AnimatePresence mode="wait">`，改以絕對定位舞台交疊轉場，消除換頁白屏空窗 |
-| 純淨舞台（D44） | **100% 無多餘 UI 雜訊** | 移除頂部標題列、右上頁數、底部進度條與角落文字氣泡；主內容以中心點為基準放大約 `15%–22%`，僅保留鍵盤／簡報筆快捷鍵與左右 `48px` 透明邊緣點擊區 |
+| 純淨舞台與隱藏控制列（D44、D47） | **預設 100% 純淨無雜訊＋底部自動隱藏控制列** | 預設隱藏底部控制列與右側講稿以維持全淨投影舞台；滑鼠移至下緣 40px（2 秒閒置自動隱藏）、點擊行動端底部膠囊或按 `B` 可展開 `BottomControlDock`（含 19 步進分段進度條、跳頁選單、上一步／下一步／重播、10:00 排練計時器、講稿切換、全螢幕、PDF 匯出與釘選） |
+| 講稿抽屜（D47、D48） | **可展開／收合講稿面板（桌機右側／手機直向底部）** | 按 `N` 或控制列「講稿」按鈕展開 `ScriptDrawer`：桌機與橫向視窗於右側並列並重算主舞台縮放（零遮擋）；手機直向（`<768px`）自動切換上下雙欄（上方全寬 16:9 簡報、下方可捲動講稿）；提供「當前步進（含下一步預覽）」與「全篇講稿（點擊跳頁＋自動跟隨捲動）」及「標準／大字」切換 |
 | 前端框架與建置 | **React 18+ + Vite + TypeScript + Tailwind CSS** | `vite.config.ts` 設 `base: './'`，兼顧 Vercel 部署與離線運行 |
 | 動畫方式 | **Framer Motion** ＋ **自製 Flat SVG** | 由步進驅動流暢動畫（支援 `R` 重播），並針對 `S1-2`、`S3-3`、`S4-2`、`S4-3` 提供低負擔、不干擾簡報筆操作的高價值互動 |
 | 公式渲染 | **KaTeX**（本地打包 `.woff2` 字型） | 離線零網路依賴、數學排版嚴謹清晰 |
 | 字型瘦身與雙軌離線（D46） | **Unicode 子集過濾＋純 `.woff2`** ＋ **雙輸出** | 建置期過濾未用到之 `noto-sans-tc` 分片、僅保留 `latin` 字集與 `.woff2`（並以 `subset-font` 執行二進位子集化，KaTeX 僅保留 `.woff2`），使 `dist/` 控制於 `< 1.5 MB`；另提供 `npm run build:offline` 產生單檔自包含 `dist-offline/slides-offline.html` |
 | QR Code 生成 | **純前端本地 SVG（`qrcode.react`）** | 讀取 `src/config/site.ts` 的 `DEPLOY_URL`，單行完整顯示不腰斬 |
-| 操控方式 | **鍵盤／簡報筆＋透明邊緣點擊＋互動點擊** | 前進：`ArrowRight`、`ArrowDown`、`Space`、`PageDown`；後退：`ArrowLeft`、`ArrowUp`、`PageUp`；首尾：`Home` / `End`；全螢幕：`F`；重播：`R`；`S4-3` 支援頁內雙拍前進／後退 |
+| 跨裝置與多模態操控（D48） | **鍵盤／簡報筆＋邊緣點擊＋滑鼠滾輪＋行動滑動** | 前進：`ArrowRight`、`ArrowDown`、`Space`、`PageDown`、滾輪向下、行動端右向中心滑動、右側透明點擊區；後退：`ArrowLeft`、`ArrowUp`、`PageUp`、滾輪向上、行動端左向中心滑動、左側透明點擊區；首尾：`Home`/`End`；全螢幕：`F`；重播：`R`；控制列：`B`；講稿：`N`；關閉彈窗／面板：`Escape`；`S4-3` 雙拍完整支援鍵盤、滾輪與滑動操控 |
 
 ### 1.1 視覺系統與排版規範（Flat Design × Minimalism）
 
@@ -46,15 +47,19 @@ slides-web/
 │   └── verify-deck.mjs              # 系統 Chrome + Playwright 19 步進與幾何/數學/離線自動化驗收
 └── src/
     ├── main.tsx
-    ├── App.tsx                      # 純淨舞台、交疊轉場、S4-3 雙拍狀態機、file:// 安全 hash、?print=1
+    ├── App.tsx                      # 純淨舞台、響應式縮放、滾輪/滑動手勢、S4-3 雙拍狀態機、?print=1
     ├── index.css
     ├── config/site.ts               # DEPLOY_URL 常數（正式 Vercel 網址）
-    ├── data/steps.ts                # 19 步進定義（含主角座標、尺寸、expressive/signal 模式）
+    ├── data/
+    │   ├── steps.ts                 # 19 步進定義（含主角座標、尺寸、expressive/signal 模式）
+    │   └── scriptNotes.ts           # 19 步進結構化講稿、呼吸斷句提示與下一步預覽
     ├── components/
+    │   ├── BottomControlDock.tsx    # 下方自動隱藏控制列（進度條、跳頁、計時器、快捷操作）
     │   ├── MathFormula.tsx
     │   ├── ProtagonistStage.tsx     # C0：全場貫穿引路訊號節點（Morphing Guide Node）
     │   ├── QuoteBanner.tsx          # 無彎鉤毛邊統一金句橫幅
-    │   └── QrCodeCard.tsx           # C6：單行完整網址本地 QR Code 卡片
+    │   ├── QrCodeCard.tsx           # C6：單行完整網址本地 QR Code 卡片
+    │   └── ScriptDrawer.tsx         # 響應式講稿抽屜（桌面右側／行動直向底部）
     └── scenes/
         ├── Scene1Intro.tsx          # S1.1–S1.6
         ├── Scene2Physics.tsx        # S2.1–S2.3
