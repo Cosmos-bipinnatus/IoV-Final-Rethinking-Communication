@@ -55,7 +55,7 @@ export const Scene3Link: React.FC<SceneProps> = ({
       timers.push(t1);
     };
 
-    runCycle(1350);
+    runCycle(950);
 
     return () => {
       active = false;
@@ -127,33 +127,53 @@ export const Scene3Link: React.FC<SceneProps> = ({
 
           <div className="relative flex h-[380px] w-[860px] items-center justify-center">
             <motion.div
-              layoutId={isPrintMode ? undefined : 'node-a'}
+              key={`s31-a-${replayKey}`}
               data-testid="s31-circle-a"
+              initial={isPrintMode ? { x: -98, opacity: 1 } : { x: -200, opacity: 0 }}
               animate={{
                 x: vennOverlapped ? -98 : -200,
+                opacity: 1,
               }}
-              transition={{ duration: 0.95, ease: 'easeInOut' }}
+              transition={{
+                x: { duration: 0.95, ease: 'easeInOut' },
+                opacity: { duration: 0.45, ease: 'easeOut' },
+              }}
               className="absolute flex h-[330px] w-[330px] items-center justify-center rounded-full border-4 border-wired bg-wired/12"
             >
-              <div className={`text-center transition-all duration-700 ${vennOverlapped ? 'pr-14' : ''}`}>
+              <motion.div
+                initial={false}
+                animate={{ x: vennOverlapped ? -28 : 0 }}
+                transition={{ duration: 0.95, ease: 'easeInOut' }}
+                className="text-center"
+              >
                 <p className="font-mono text-[38px] font-bold text-wired">H(A)</p>
                 <p className="mt-1 text-[20px] font-semibold text-wired">A 的不確定性</p>
-              </div>
+              </motion.div>
             </motion.div>
 
             <motion.div
-              layoutId={isPrintMode ? undefined : 'node-b'}
+              key={`s31-b-${replayKey}`}
               data-testid="s31-circle-b"
+              initial={isPrintMode ? { x: 98, opacity: 1 } : { x: 200, opacity: 0 }}
               animate={{
                 x: vennOverlapped ? 98 : 200,
+                opacity: 1,
               }}
-              transition={{ duration: 0.95, ease: 'easeInOut' }}
+              transition={{
+                x: { duration: 0.95, ease: 'easeInOut' },
+                opacity: { duration: 0.45, ease: 'easeOut' },
+              }}
               className="absolute flex h-[330px] w-[330px] items-center justify-center rounded-full border-4 border-wireless bg-wireless/12"
             >
-              <div className={`text-center transition-all duration-700 ${vennOverlapped ? 'pl-14' : ''}`}>
+              <motion.div
+                initial={false}
+                animate={{ x: vennOverlapped ? 28 : 0 }}
+                transition={{ duration: 0.95, ease: 'easeInOut' }}
+                className="text-center"
+              >
                 <p className="font-mono text-[38px] font-bold text-wireless">H(B)</p>
                 <p className="mt-1 text-[20px] font-semibold text-wireless">B 的不確定性</p>
-              </div>
+              </motion.div>
             </motion.div>
 
             {/* Exact Teal Intersection Lens with High-Contrast Pill */}

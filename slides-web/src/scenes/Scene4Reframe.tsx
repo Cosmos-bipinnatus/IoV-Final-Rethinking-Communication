@@ -30,7 +30,7 @@ export const Scene4Reframe: React.FC<SceneProps> = ({
     setUserLockedMlp(false);
   }, [replayKey, stepId]);
 
-  // Auto-cycle S4-2 MLP phases (weight -> activation -> backprop -> combined) unless clicked
+  // Auto-cycle S4-2 MLP phases continuously (weight -> activation -> backprop -> combined) unless clicked
   useEffect(() => {
     if (stepId !== 'S4-2') return;
     if (isPrintMode) {
@@ -39,15 +39,16 @@ export const Scene4Reframe: React.FC<SceneProps> = ({
     }
     if (userLockedMlp) return;
 
-    onMlpPhaseChange?.('weight');
-    const t1 = window.setTimeout(() => onMlpPhaseChange?.('activation'), 1600);
-    const t2 = window.setTimeout(() => onMlpPhaseChange?.('backprop'), 3200);
-    const t3 = window.setTimeout(() => onMlpPhaseChange?.('combined'), 4800);
+    const phases: MlpPhase[] = ['weight', 'activation', 'backprop', 'combined'];
+    let idx = 0;
+    onMlpPhaseChange?.(phases[0]);
+    const intervalId = window.setInterval(() => {
+      idx = (idx + 1) % phases.length;
+      onMlpPhaseChange?.(phases[idx]);
+    }, 1600);
 
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
+      window.clearInterval(intervalId);
     };
   }, [stepId, replayKey, isPrintMode, userLockedMlp, onMlpPhaseChange]);
 
